@@ -11,7 +11,7 @@ knitr::opts_chunk$set(echo = TRUE)
 
 
 
-```{r}
+```{r, warning = FALSE}
 library(readxl)
 library(writexl)
 library(dplyr)
@@ -41,7 +41,7 @@ read_excel_allsheets <- function(filename, tibble = FALSE) {
     x
 }
 
-allTDXTickets <- read_excel_allsheets('TDX Ticket Requests September 10.xlsx')
+allTDXTickets <- read_excel_allsheets('TDX Ticket Requests December 14.xlsx')
 ```
 
 
@@ -165,7 +165,7 @@ All video purchases that are specifically for classroom use purposes have the 4t
 ```{r, warning = FALSE}
 setwd('C:\\Users\\aharrima\\OneDrive - University of Tennessee\\Documents\\Classroom Use Digital Media Report')
 
-videoPurchases <- read_excel('Film Bought for Classroom Use September 10.xlsx')
+videoPurchases <- read_excel('Film Bought for Classroom Use December 14.xlsx')
 ```
 
 
@@ -269,9 +269,12 @@ purchasesForJoin <- cleanPurchases |>
     
     
     # Fall 2026
-    Title == "The Goalie’s Anxiety at the Penalty Kick /" ~ '24389147',
+    Title == 'Shin Gojira - Shin Godzilla /' ~ '24519526',
+    Title == 'Tea with Mussolini /' ~ '24757641',
+    Title == "Die Angst des Tormanns beim Elfmeter = The goalie's anxiety at the penalty kick /" ~ '24389147',
     Title == 'The young Karl Marx = Le jeune Karl Marx.' ~ '24520250',
-    Title == 'The story of plastic.' ~ '24340211',
+    Title == 'The story of plastic /' ~ '24340211',
+    Title == 'Voices of Muslim women /' ~ '24594348',
     Title == 'Welcome to Unity.' ~ '24374844',
     
     .default = 'Unknown'
@@ -315,7 +318,13 @@ kanopyUsageB <- read_excel('Kanopy-DB-May2026-Aug2026.xlsx') |>
          Metric_Type = 'Plays',
          Plays = ifelse(is.na(Plays) == TRUE, 0, Plays))
 
-kanopyUsage <- rbind(kanopyUsageA, kanopyUsageB) |>
+kanopyUsageC <- read_excel('Kanopy-DB-Sep2026-Dec142026.xlsx') |>
+  select(`Video Title`, Supplier, Plays) |>
+  mutate(Platform = 'Kanopy',
+         Metric_Type = 'Plays',
+         Plays = ifelse(is.na(Plays) == TRUE, 0, Plays))
+
+kanopyUsage <- rbind(kanopyUsageA, kanopyUsageB, kanopyUsageC) |>
   group_by(`Video Title`, Supplier, Platform, Metric_Type) |>
   summarise(Plays = sum(Plays)) |>
   ungroup()
@@ -369,10 +378,12 @@ kanopyForRequestJoin <- kanopyUsage |>
     # Summer 2026
     `Video Title` == 'Bikes Vs. Cars' ~ '24310750',
     
-    # Fall 2026 - Not Completed Yet
+    # Fall 2026
+    `Video Title` == 'Eyes on the Prize' ~ '24838535',
     `Video Title` == 'Hoop Dreams' ~ '24388939',
     `Video Title` == 'The Story of Plastic' ~ '24340211',
     `Video Title` == 'The Young Karl Marx' ~ '24520250',
+    `Video Title` == 'Voices of Muslim Women from the U.S South' ~ '24594348',
     `Video Title` == 'Welcome to Unity' ~ '24374844',
     .default = 'Unknown'
   ))
@@ -508,11 +519,18 @@ kanopyForPurchaseJoin <- kanopyUsage |>
     `Video Title` == 'Yojimbo' ~ '9926453387202311',
     `Video Title` == 'Young Törless' ~ '9926629477002311',
     
-    # Summer 2026
+    # Summer and Fall 2026
     `Video Title` == 'Bikes Vs. Cars' ~ '9927023969002311',
+    `Video Title` == 'Double Suicide' ~ '9927026968602311',
+    `Video Title` == 'Evil Does Not Exist' ~ '9927026968302311',
+    `Video Title` == 'House' ~ '9927026968102311',
+    `Video Title` == 'Terraferma' ~ '9927000373502311',
+    `Video Title` == 'The Mafia Kills Only in the Summer' ~ '9927000373602311',
     `Video Title` == 'The Young Karl Marx' ~ '9925981470002311',
     `Video Title` == 'The Story of Plastic' ~ '9927026764902311',
+    `Video Title` == 'Voices of Muslim Women from the U.S South' ~ '9927047284802311',
     `Video Title` == 'Welcome to Unity' ~ '9927025068702311',
+  
     
     .default = 'Unknown'
   ))
@@ -548,7 +566,12 @@ docuseekUsageB <- read_excel('Docuseek-IRM1-May2026-Aug2026.xlsx') |>
   mutate(Platform = 'Docuseek') |>
   select(Item, Platform, Reporting_Period_Total)
 
-docuseekUsage <- rbind(docuseekUsageA, docuseekUsageB) |>
+docuseekUsageC <- read_excel('Docuseek-IRM1-Sep2026-Dec142026.xlsx') |>
+  filter(Metric_Type == 'Total_Item_Requests') |>
+  mutate(Platform = 'Docuseek') |>
+  select(Item, Platform, Reporting_Period_Total)
+
+docuseekUsage <- rbind(docuseekUsageA, docuseekUsageB, docuseekUsageC) |>
   group_by(Item, Platform) |>
   summarise(Reporting_Period_Total = sum(Reporting_Period_Total)) |>
   ungroup()
@@ -571,7 +594,7 @@ docuseekForRequestJoin <- docuseekUsage |>
     
     # Summer 2026
     
-    # Fall 2026 - Incomplete as of September 2026
+    # Fall 2026
     
     .default = 'Unknown'
   ))
@@ -609,7 +632,7 @@ docuseekForPurchaseJoin <- docuseekUsage |>
     
     # Summer 2026
     
-    # Fall 2026 - Incomplete up to September 2026
+    # Fall 2026
     .default = 'Unknown'
   ))
 
@@ -645,14 +668,14 @@ Usage starts from January 2023 and is stored in the Alma Analytics file named "C
 ```{r, warning = FALSE}
 setwd('C:\\Users\\aharrima\\OneDrive - University of Tennessee\\Documents\\Classroom Use Digital Media Report')
 
-almaDigitalUsage <- read_excel('Classroom Digital Film Usage September 10.xlsx') |>
+almaDigitalUsage <- read_excel('Classroom Digital Film Usage December 14.xlsx') |>
   group_by(`MMS Id`) |>
   summarise(Title = Title[1],
             File_Views = sum(`Num of digital file views`)) |>
   ungroup() |>
   mutate(Platform = 'Alma Digital') |>
   mutate(File_Views = case_when(
-    Title == 'Morristown : in the air and sun = en el aire y el sol /' ~ 32,
+    Title == 'Morristown : in the air and sun = en el aire y el sol /' ~ 33,
     .default = File_Views
   ))
 
@@ -686,7 +709,7 @@ almaDigitalForRequestJoin <- almaDigitalUsage |>
     # Summer 2026
     Title == 'Life after /' ~ '24304957',
     
-    # Fall 2026 - Incomplete as of September 10
+    # Fall 2026
     
     .default = 'Unknown'
   ))
@@ -746,8 +769,16 @@ swankUsageB <- read_excel('DigitalCampus-DB-May2026-Aug2026.xlsx', skip = 5) |>
   mutate(Metric_Type = 'Title Playbacks',
          Platform = 'SWANK Digital Campus')
 
+swankUsageC <- read_excel('DigitalCampus-DB-Sep2026-Dec142026.xlsx', skip = 5) |>
+  select(Title, Platform, `Reporting Period Total Views`) |>
+  group_by(Title, Platform) |>
+  summarise(`Reporting Period Total Views` = sum(`Reporting Period Total Views`)) |>
+  ungroup() |>
+  mutate(Metric_Type = 'Title Playbacks',
+         Platform = 'SWANK Digital Campus')
 
-swankUsage <- rbind(swankUsageA, swankUsageB) |>
+
+swankUsage <- rbind(swankUsageA, swankUsageB, swankUsageC) |>
   group_by(Title, Platform, Metric_Type) |>
   summarise(`Reporting Period Total Views` = sum(`Reporting Period Total Views`)) |>
   ungroup()
@@ -772,8 +803,10 @@ swankForRequestJoin <- swankUsage |>
     Title == 'Troy' ~ '24134764',
     
     # Fall 2026 - Incomplete
+    Title == 'A Funny Thing Happened on the Way to the Forum' ~ '24776940',
     Title == 'A League of Their Own' ~ '24389095',
     Title == 'Hoop Dreams' ~ '24388939',
+    Title == 'Tea with Mussolini' ~ '24757641',
     Title == 'The Iron Claw' ~ '24388861',
     
     .default = 'Unknown'
@@ -842,7 +875,7 @@ All usage will be loans in the last 4 years from the day the file was downloaded
 ```{r, warning = FALSE}
 setwd('C:\\Users\\aharrima\\OneDrive - University of Tennessee\\Documents\\Classroom Use Digital Media Report')
 
-physicalUsage <- read_excel('Usage of Physical Films Bought for Classroom Use Sep 11.xlsx') |>
+physicalUsage <- read_excel('Usage of Physical Films Bought for Classroom Use Dec 14.xlsx') |>
   select(Title, `MMS Id`, `Num of Loans Last 4 Years`) |>
   mutate(Metric_Type = 'Physical Loans',
          Platform = 'Physical Library')
@@ -885,7 +918,10 @@ physicalForRequestJoin <- physicalUsage |>
     # Summer 2026
     
     
-    # Fall 2026 - Incomplete up to Sep 11 only
+    # Fall 2026
+    Title == 'Shin Gojira = Shin Godzilla /' ~ '24519526',
+    Title == 'Tea with Mussolini /' ~ '24757641',
+    Title == "Die Angst des Tormanns beim Elfmeter = The goalie's anxiety at the penalty kick /" ~ '24389147',
     
     .default = 'Unknown'
   ))

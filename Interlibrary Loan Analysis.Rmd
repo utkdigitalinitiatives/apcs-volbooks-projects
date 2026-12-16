@@ -40,7 +40,7 @@ If the data and code are not saved in the same folder, change the information in
 
 ```{r, warning = FALSE}
 setwd('C:\\Users\\aharrima\\OneDrive - University of Tennessee\\Documents\\Interlibrary Loan Analysis')
-loans <- read_excel('01012014-10312026 borrowing.xlsx')
+loans <- read_excel('01012014-12112026 borrowing.xlsx')
 ```
 
 
@@ -51,7 +51,7 @@ Use this if you are combining multiple files together in the cell above and want
 
 
 ```{r}
-setwd('C:\\Users\\aharrima\\OneDrive - University of Tennessee\\Documents\\Interlibrary Loan Analysis')
+#setwd('C:\\Users\\aharrima\\OneDrive - University of Tennessee\\Documents\\Interlibrary Loan Analysis')
 #write_xlsx(loans, '01012014-10312026 borrowing.xlsx')
 ```
 
@@ -146,7 +146,7 @@ titleWithPurchaseB <- data.frame()
 titleWithPurchaseC <- data.frame()
 titleWithPurchaseD <- data.frame()
 
-for(i in 45001:length(titles)){
+for(i in 1:length(titles)){
   if(i %% 1500 == 0){
     print(i) #Used as a timer to track the function's time to completion
   }

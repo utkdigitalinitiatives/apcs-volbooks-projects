@@ -1,5 +1,5 @@
 ---
-title: "Usage for Textbooks Bought for VolBooks Fall 2024 to Spring 2026"
+title: "Usage for Textbooks Bought for VolBooks Fall 2024 to Spring 2027"
 author: "Alexander Harriman"
 date: "2025-11-26"
 output: html_document
@@ -227,12 +227,36 @@ booksFall26 <- booksFall26 |>
   mutate(Semester = 'Fall 2026') |>
   select(`Academic Term`, `Academic Department Name`, `Course Code`, `Instructor Name`, `ISBN`, `Short Title`, `Book Author`, `Book Publisher`, `Enrollment Capacity`, `MMS ID`, `Access_Type`, `Electronic Availability`, `Permalink`, `Section Code`, `Subject Area`, Semester)
 
-bookstoreBooks <- rbind(booksSpring24, booksFall24, booksSpring25, booksSummer25, booksFall25, booksSpring26, booksSummer26, booksFall26)
+
+
+
+
+booksSpring27 <- read_excel('Current Final Spring 2027 Textbook List Dec 4.xlsx') 
+
+for(i in 1:dim(booksSpring27)[1]){
+  booksSpring27$`Course Code`[i] <- case_when(
+    nchar(str_split(str_split(booksSpring27$`Section Code`[i], '-')[[1]][2], '\\.')[[1]][1]) == 4 ~ substr(booksSpring27$`Section Code`[i], 8, 15),
+    nchar(str_split(str_split(booksSpring27$`Section Code`[i], '-')[[1]][2], '\\.')[[1]][1]) == 3 ~ substr(booksSpring27$`Section Code`[i], 8, 14),
+    nchar(str_split(str_split(booksSpring27$`Section Code`[i], '-')[[1]][2], '\\.')[[1]][1]) == 2 ~ substr(booksSpring27$`Section Code`[i], 8, 13)
+  )
+  
+  booksSpring27$`Subject Area`[i] <- case_when(
+    nchar(str_split(str_split(booksSpring27$`Section Code`[i], '-')[[1]][2], '\\.')[[1]][1]) == 4 ~ substr(booksSpring27$`Section Code`[i], 8, 11),
+    nchar(str_split(str_split(booksSpring27$`Section Code`[i], '-')[[1]][2], '\\.')[[1]][1]) == 3 ~ substr(booksSpring27$`Section Code`[i], 8, 10),
+    nchar(str_split(str_split(booksSpring27$`Section Code`[i], '-')[[1]][2], '\\.')[[1]][1]) == 2 ~ substr(booksSpring27$`Section Code`[i], 8, 9)
+  )
+}
+
+booksSpring27 <- booksSpring27 |>
+  mutate(Semester = 'Spring 2027') |>
+  select(`Academic Term`, `Academic Department Name`, `Course Code`, `Instructor Name`, `ISBN`, `Short Title`, `Book Author`, `Book Publisher`, `Enrollment Capacity`, `MMS ID`, `Access_Type`, `Electronic Availability`, `Permalink`, `Section Code`, `Subject Area`, Semester)
+
+bookstoreBooks <- rbind(booksSpring24, booksFall24, booksSpring25, booksSummer25, booksFall25, booksSpring26, booksSummer26, booksFall26, booksSpring27)
 ```
 
 
 
-```{r}
+```{r, warning = FALSE}
 setwd('C:\\Users\\aharrima\\OneDrive - University of Tennessee\\Documents\\VolBooks PowerBI Report')
 write_xlsx(bookstoreBooks, 'Full Bookstore List.xlsx')
 ```
@@ -247,6 +271,8 @@ write_xlsx(bookstoreBooks, 'Full Bookstore List.xlsx')
 
 
 Data for 2024-2025 was confirmed during December 2025. Summer 2025, Spring 2026, Summer 2026, and Fall 2026 are accurate up to the week of the final VolBooks list sent for their respective semesters.
+
+Spring 27 is accurate up to December 9, mid-planning.
 
 
 FOR EACH NEW SEMESTER, Download the Textbook Tracking Sheet from SharePoint to refresh it with new data, and add the semester to the filter statement below. Only the data to the left of the grey vertical line, along with the Total Cost, needs to be filled in manually; the rest will be calculated by this code.
@@ -376,6 +402,7 @@ finalReceivedSummer26 <- finalReceivedSummer26 |>
          Semester = 'Summer 2026')
 
 
+
 finalReceivedFall26 <- read_excel('Final Received Textbook List Fall 2026.xlsx')
 
 
@@ -390,7 +417,21 @@ finalReceivedFall26 <- finalReceivedFall26 |>
          Semester = 'Fall 2026')
 
 
-finalReceivedLists <- rbind(finalReceivedSpring24, finalReceivedFall24, finalReceivedSpring25, finalReceivedSummer25, finalReceivedFall25, finalReceivedSpring26, finalReceivedSummer26, finalReceivedFall26) |>
+finalReceivedSpring27 <- read_excel('Current Final Received Textbook List Spring 2027 Dec 9.xlsx')
+
+
+for(i in 1:dim(finalReceivedSpring27)[1]){
+  finalReceivedSpring27$Course_Name[i] <- str_split(finalReceivedSpring27$`Section Code`[i], '-')[[1]][2]
+  finalReceivedSpring27$Course_Number[i] <- str_split(finalReceivedSpring27$Course_Name[i], '\\.')[[1]][2]
+  finalReceivedSpring27$Course_Code[i] <- substr(str_split(finalReceivedSpring27$`Section Code`[i], '-')[[1]][2], 1, nchar(str_split(finalReceivedSpring27$`Section Code`[i], '-')[[1]][2]) - 4)
+}  
+
+finalReceivedSpring27 <- finalReceivedSpring27 |>
+  mutate(Course_Number = ifelse(is.na(as.numeric(substr(Course_Number, nchar(Course_Number), nchar(Course_Number)))) == TRUE, as.numeric(substr(Course_Number, 1, nchar(Course_Number) - 1)), as.numeric(Course_Number)),
+         Semester = 'Spring 2027')
+
+
+finalReceivedLists <- rbind(finalReceivedSpring24, finalReceivedFall24, finalReceivedSpring25, finalReceivedSummer25, finalReceivedFall25, finalReceivedSpring26, finalReceivedSummer26, finalReceivedFall26, finalReceivedSpring27) |>
   mutate(CourseA = ifelse(Course_Number >= 100 & Course_Number <= 299, 1, 0),
          CourseB = ifelse(Course_Number >= 300 & Course_Number <= 499, 1, 0),
          CourseC = ifelse(Course_Number >= 500, 1, 0))
@@ -734,7 +775,39 @@ courseInfoFall2026 <- rbind(courseInfoFall2026A, courseInfoFall2026B) |>
   distinct()
 
 
-courseInfo <- rbind(courseInfoSpring2024, courseInfoFall2024, courseInfoSpring2025, courseInfoSummer2025, courseInfoFall2025, courseInfoSpring2026, courseInfoSummerMini2026, courseInfoSummerFull2026, courseInfoFall2026)
+
+# Spring 2027
+bannerSpring2027 <- read_html('Current Class Schedule Listing Spring 2027 Dec 9.mhtml', encoding = 'latin1') %>%
+  html_nodes('body')
+
+bannerTableSpring2027 <- html_table(bannerSpring2027[[1]], fill = TRUE)
+
+sectionName = c()
+sectionType = c()
+sectionTime = c()
+sectionDates = c()
+sectionWhere = c()
+sectionInstructors = c()
+
+for(i in 1:dim(bannerTableSpring2027[1])){
+  if(str_detect(bannerTableSpring2027$X1[i], ' - \\d\\d\\d\\d\\d - ') == TRUE){ #Section Code Info
+    sectionName <- append(sectionName, bannerTableSpring2027$X1[i])
+  }
+  if(bannerTableSpring2027$X1[i] == 'Type'){ #Identifies the start of Section Details
+    sectionType <- append(sectionType, bannerTableSpring2027$X1[i + 1])
+    sectionTime <- append(sectionTime, bannerTableSpring2027$X2[i + 1])
+    sectionDates <- append(sectionDates, bannerTableSpring2027$X5[i + 1])
+    sectionWhere <- append(sectionWhere, bannerTableSpring2027$X4[i + 1])
+    sectionInstructors <- append(sectionInstructors, bannerTableSpring2027$X7[i + 1])
+  }
+}
+
+courseInfoSpring2027 <- data.frame(cbind(sectionName, sectionType, sectionTime, sectionDates, sectionWhere, sectionInstructors)) |>
+  mutate(Semester = 'Spring 2027') 
+
+
+
+courseInfo <- rbind(courseInfoSpring2024, courseInfoFall2024, courseInfoSpring2025, courseInfoSummer2025, courseInfoFall2025, courseInfoSpring2026, courseInfoSummerMini2026, courseInfoSummerFull2026, courseInfoFall2026, courseInfoSpring2027)
 
 courseInfo
 ```
@@ -791,7 +864,8 @@ requestAndFill <- left_join(allVolBooks, sectionInfo, by = c('Section Code' = 's
           Semester == 'Fall 2025' ~ 5,
           Semester == 'Spring 2026' ~ 6,
           Semester == 'Summer 2026' ~ 7,
-          Semester == 'Fall 2026' ~ 8
+          Semester == 'Fall 2026' ~ 8,
+          Semester == 'Spring 2027' ~ 9
         )) |>
   distinct()
 
@@ -810,20 +884,6 @@ requestAndFill2 <- requestAndFill |>
   mutate(CurrentDepartment = ifelse(`Academic Department Name` %in% currentDepartments$`Academic Department Name`, `Academic Department Name`, 'Outdated'))
 
 requestAndFill2
-```
-
-
-```{r, warning = FALSE}
-test <- requestAndFill2 |>
-  filter(Fulfilled == 1 & `Academic Department Name` %in% currentDepartments$`Academic Department Name`) |>
-  group_by(`Academic Department Name`) |>
-  summarise(coursesServed = length(Course_Code)) |>
-  arrange(desc(coursesServed))
-
-test
-
-#setwd('C:\\Users\\aharrima\\OneDrive - University of Tennessee\\Documents\\VolBooks PowerBI Report')
-#write_xlsx(test, 'Departments Served by VolBooks October 2026.xlsx')
 ```
 
 
@@ -997,6 +1057,7 @@ bookstoreListShort <- bookstoreList |>
     `Short Title` == 'A HISTORY OF MODERN LINGUISTICS : FROM THE BEGINNINGS TO WORLD WAR II' ~ 'A History of Modern Linguistics',
     `Short Title` == 'A HISTORY OF THE AMERICAN MUSICAL THEATRE' ~ 'A History of the American Musical Theatre',
     `Short Title` == 'A HOUSE FOR MR. BISWAS' ~ 'A House for Mr. Biswas',
+    `Short Title` == 'A PRACTICAL GUIDE TO ACTION RESEARCH AND TEACHER ENQUIRY : MAKING A DIFFERENCE IN THE EARLY YEARS' ~ 'A Practical Guide to Action Research and Teacher Enquiry',
     `Short Title` == 'A SHORT COURSE IN READING FRENCH' ~ 'A Short Course in Reading French',
     `Short Title` == 'A TALE OF TWO CULTURES : QUALITATIVE AND QUANTITATIVE RESEARCH IN THE SOCIAL SCIENCES' ~ 'A Tale of Two Cultures',
     `Short Title` == "A WRITER'S DIARY : THE VIRGINIA WOOLF LIBRARY AUTHORIZED EDITION" ~ "A Writer's Diary",
@@ -1045,6 +1106,7 @@ bookstoreListShort <- bookstoreList |>
     `Short Title` == 'BUDGETS & FINANCIAL MGT IN HIGHER ED' ~ 'Budgets and Financial Management in Higher Education',
     `Short Title` == 'BUILDING SMALL : A TOOLKIT FOR REAL ESTATE ENTREPRENEURS, CIVIC LEADERS, AND GREAT COMMUNITIES' ~ 'Building Small',
     `Short Title` == 'BUSINESS ETHICS' ~ 'Business Ethics',
+    `Short Title` == 'BUSINESS MODEL GENERATION : A HANDBOOK FOR VISIONARIES, GAME CHANGERS, AND CHALLENGERS' ~ 'Business Model Generation: A Handbook for Visionaries, Game Changers, and Challengers',
     `Short Title` == 'CARCERAL CON : THE DECEPTIVE TERRAIN OF CRIMINAL JUSTICE REFORM' ~ 'Carceral Con',
     `Short Title` == 'CASE STUDIES IN DEAF EDUCATION : INQUIRY, APPLICATION, AND RESOURCES' ~ 'Case Studies in Deaf Education',
     `Short Title` == 'CATALOG OF UNABASHED GRATITUDE' ~ 'Catalog of Unabashed Gratitude',
@@ -1070,9 +1132,11 @@ bookstoreListShort <- bookstoreList |>
     `Short Title` == 'CRACK : ROCK COCAINE, STREET CAPITALISM, AND THE DECADE OF GREED' ~ 'Crack',
     `Short Title` == 'CRACKED NOT BROKEN' ~ 'Cracked, Not Broken',
     `Short Title` == 'CRAFTING THE PERSONAL ESSAY : A GUIDE FOR WRITING AND PUBLISHING CREATIVE NON-FICTION' ~ 'Crafting The Personal Essay',
+    `Short Title` == 'CRITICAL PHOTOJOURNALISM : CONTEMPORARY ETHICS AND PRACTICES' ~ 'Critical Photojournalism',
     `Short Title` == 'CURVES AND SURFACES : SECOND EDITION' ~ 'Curves and Surfaces',
     `Short Title` == 'CUSTOMER EXPERIENCE 3. 0 : HIGH-PROFIT STRATEGIES IN THE AGE OF TECHNO SERVICE' ~ 'Customer Experience 3.0: High-Profit Strategies In The Age Of Techno Service',
     `Short Title` == 'DANCING WITH THE DEVIL : WHY BAD FEELINGS MAKE LIFE GOOD' ~ 'Dancing with the Devil',
+    `Short Title` == 'DATA SCIENCE FROM SCRATCH : FIRST PRINCIPLES WITH PYTHON' ~ 'Data Science from Scratch',
     `Short Title` == 'DEAF CULTURE : EXPLORING DEAF COMMUNITIES IN THE UNITED STATES' ~ 'Deaf Culture',
     `Short Title` == 'DEAF PEOPLE AND SOCIETY : PSYCHOLOGICAL, SOCIOLOGICAL, AND EDUCATIONAL PERSPECTIVES' ~ 'Deaf People and Society',
     `Short Title` == 'DEBATING REFORM : CONFLICTING PERSPECTIVES ON HOW TO FIX THE AMERICAN POLITICAL SYSTEM' ~ 'Debating Reform : Conflicting Perspectives on How to Fix the American Political System',
@@ -1116,9 +1180,11 @@ bookstoreListShort <- bookstoreList |>
     `Short Title` == 'FINANCE FOR REAL ESTATE DEVELOPMENT' ~ 'Finance for Real Estate Development',
     `Short Title` == 'FINANCIAL LITERACY FOR MANAGERS : FINANCE AND ACCOUNTING FOR BETTER DECISION-MAKING' ~ 'Financial Literacy for Managers',
     `Short Title` == 'FINANCIAL STATEMENTS' ~ 'Financial Statements',
+    `Short Title` == 'FINANCIAL STATEMENTS : QUICKSTUDY LAMINATED REFERENCE GUIDE' ~ 'Financial Statements',
     `Short Title` == 'FISHING THROUGH THE APOCALYPSE' ~ 'Fishing Through the Apocalypse',
     `Short Title` == 'FORENSIC ANTHROPOLOGY : AN INTRODUCTORY LAB MANUAL' ~ 'Forensic Anthropology',
     `Short Title` == 'FOREST MANAGEMENT AND PLANNING' ~ 'Forest Management and Planning',
+    `Short Title` == 'FRANKENSTEIN' ~ 'Frankenstein', #THIS WILL PROBABLY NEED TO BE MORE FOCUSED THAN THIS FOR THE REPORT LATER
     `Short Title` == 'FROM THE TRICONTINENTAL TO THE GLOBAL SOUTH : RACE, RADICALISM, AND TRANSNATIONAL SOLIDARITY' ~ 'From the Tricontinental to the Global South',
     `Short Title` == 'FUNDAMENTALS OF GAS DYNAMICS' ~ 'Fundamentals of Gas Dynamics',
     `Short Title` == 'FUNDAMENTALS OF PHYSICS II : ELECTROMAGNETISM, OPTICS, AND QUANTUM MECHANICS' ~ 'Fundamentals of Physics II: Electromagnetism, Optics, and Quantum Mechanics',
@@ -1133,6 +1199,7 @@ bookstoreListShort <- bookstoreList |>
     `Short Title` == 'GLOBAL WRITING FOR PUBLIC RELATIONS : CONNECTING IN ENGLISH WITH STAKEHOLDERS AND PUBLICS WORLDWIDE' ~ 'Global Writing for Public Relations',
     `Short Title` == 'GLOBALIZATION OF EDUCATION' ~ 'Globalization of Education',
     `Short Title` == 'GOVERNMENT AND POLITICS IN TENNESSEE' ~ 'Government and Politics in Tennessee',
+    `Short Title` == 'GUIDE TO OLD ENGLISH' ~ 'A Guide to Old English',
     `Short Title` == 'GUIDE TO THE VASCULAR PLANTS OF TENNESSEE' ~ 'Guide to the Vascular Plants of Tennessee',
     `Short Title` == 'HABLAR ESPANOL EN ESTADOS UNIDOS : LA SOCIOPOLITICA DEL LENGUAJE' ~ 'Hablar español en Estados Unidos',
     `Short Title` == 'HANDBOOK F/CLASSICAL RESEARCH' ~ 'Handbook for Classical Research',
@@ -1179,6 +1246,7 @@ bookstoreListShort <- bookstoreList |>
     `Short Title` == 'INFORMATION SCIENCE : THE BASICS' ~ 'Information Sciences',
     `Short Title` == 'INFORMATION SERVICES TODAY : AN INTRODUCTION' ~ 'Information Services Today: An Introduction',
     `Short Title` == 'INSTRUCTIONAL SUPERVISION : APPLYING TOOLS AND CONCEPTS' ~ 'Instructional Supervision',
+    `Short Title` == 'INSTRUMENTATION, MEASUREMENTS, AND EXPERIMENTS IN FLUIDS, SECOND EDITION' ~ 'Instrumentation, Measurements, and Experiments in Fluids, Second Edition',
     `Short Title` == 'INTEGRATING PROGRAM MANAGEMENT AND SYSTEMS ENGINEERING' ~ 'Integrating Program Management and Systems Engineering',
     `Short Title` == 'INTERNATIONAL ENERGY MARKETS : UNDERSTANDING PRICING, POLICIES AND PROFITS' ~ 'International Energy Markets',
     `Short Title` == 'INTERNATIONAL TRADE AND AGRICULTURE : THEORIES AND PRACTICES' ~ 'International Trade and Agriculture',
@@ -1190,8 +1258,10 @@ bookstoreListShort <- bookstoreList |>
     `Short Title` == 'INTRODUCTION TO INDUSTRIAL ORGANIZATION, SECOND EDITION' ~ 'Introduction to Industrial Organization, Second Edition',
     `Short Title` == 'INTRODUCTION TO PARTIAL DIFFERENTIAL EQUATIONS' ~ 'Introduction to Partial Differential Equations',
     `Short Title` == 'INTRODUCTION TO PARTIAL DIFFERENTIAL EQUATIONS (FREE DIGITAL ACCESS- UTK LIBRARY)' ~ 'Introduction to Partial Differential Equations',
+    `Short Title` == 'INTRODUCTION TO PYTHON PROGRAMMING' ~ 'Introduction to Python Programming',
     `Short Title` == 'INTRODUCTION TO STOCHASTIC PROCESSES' ~ 'Introduction to Stochastic Processes',
     `Short Title` == 'INVASIVE SPECIES : WHAT EVERYONE NEEDS TO KNOW?' ~ 'Invasive Species',
+    `Short Title` == 'INVENTING THE RENAISSANCE : THE MYTH OF A GOLDEN AGE' ~ 'Inventing the Renaissance',
     `Short Title` == "JACOB'S ROOM" ~ "Jacob's Room",
     `Short Title` == 'JOHN HERVEY WHEELER BLACK BANKING AND THE ECONOMIC STRUGGLE FOR CIVIL RIGHTS' ~ 'John Hervey Wheeler, Black Banking, and the Economic Struggle for Civil Rights',
     `Short Title` == 'JOHNS HOPKINS EVIDENCE-BASED PRACTICE FOR NURSES AND HEALTHCARE PROFESSIONALS, FOURTH EDITION' ~ 'Johns Hopkins Evidence-Based Practice for Nurses and Healthcare Professionals, Fourth Edition',
@@ -1233,11 +1303,14 @@ bookstoreListShort <- bookstoreList |>
     `Short Title` == 'MOVEMENTS IN ORGANIZATIONAL COMMUNICATION RESEARCH : CURRENT ISSUES AND FUTURE DIRECTIONS' ~ 'Movements in Organizational Communication Research',  
     `Short Title` == 'MULTIMEDIA ENVIRONMENTAL MODELS : THE FUGACITY APPROACH' ~ 'Multimedia Environmental Models',
     `Short Title` == "MY GRANDMOTHER'S HANDS : RACIALIZED TRAUMA AND THE PATHWAY TO MENDING OUR HEARTS AND BODIES" ~ "My Grandmother's Hands: Racialized Trauma and the Pathway to Mending our Hearts and Bodies",
+    `Short Title` == 'NARRATIVE OF THE LIFE OF FREDERICK DOUGLASS' ~ 'Narrative of the Life of Frederick Douglass',
     `Short Title` == 'NEW JIM CROW' ~ 'The New Jim Crow',
     `Short Title` == 'NEXT STEPS: DECISION CASES FOR SOCIAL WORK PRACTICE' ~ 'Next Steps',
     `Short Title` == 'NEXT STEPS: DECISION CASES F/SOCIAL WORK PRACTICE (FREE DIGITAL ACCESS - UTK LIBRARY)' ~ 'Next Steps',
+    `Short Title` == 'NONPROFIT MANAGEMENT 101 : A COMPLETE AND PRACTICAL GUIDE FOR LEADERS AND PROFESSIONALS' ~ 'Nonprofit Management 101',
     `Short Title` == 'OBIT' ~ 'Obit',
     `Short Title` == 'ON THE HISTORY OF POLITICAL PHILOSOPHY : GREAT POLITICAL THINKERS FROM THUCYDIDES TO LOCKE' ~ 'On the History of Political Philosophy',
+    `Short Title` == "ORTNER'S IDENTIFICATION OF PATHOLOGICAL CONDITIONS" ~ "Ortner's Identification of Pathological Conditions in Human Skeletal Remains",
     `Short Title` == "ORTNER'S IDENTIFICATION OF PATHOLOGICAL CONDITIONS IN HUMAN SKELETAL REMAINS" ~ "Ortner's Identification of Pathological Conditions in Human Skeletal Remains",
     `Short Title` == "ORTNER'S IDENTIFICATION OF PATHOLOGICAL CONDITIONS (FREE DIGITAL ACCESS- UTK LIBRARY)" ~ "Ortner's Identification of Pathological Conditions in Human Skeletal Remains",
     `Short Title` == 'PARADISE: BY THE WINNER OF THE NOBEL PRIZE IN LITERATURE 2021' ~ 'Paradise',
@@ -1253,11 +1326,13 @@ bookstoreListShort <- bookstoreList |>
     `Short Title` == 'POLITICAL STYLE : THE ARTISTRY OF POWER' ~ 'Political Style',
     `Short Title` == 'POPULATION HEALTH : CONCEPTS AND METHODS' ~ 'Population Health',
     `Short Title` == 'POWER: RADICAL VIEW' ~ 'POWER',
+    `Short Title` == 'POWER AND JUST TRANSITIONS : STRUGGLES FOR A POST-COAL FUTURE IN AN APPALACHIAN VALLEY' ~ 'Power and Just Transitions',
     `Short Title` == 'PRACTICAL GUIDE TO COMMERCIAL REAL' ~ 'A Practical Guide to Commercial Real Estate Transactions: From Contract to Closing',
     `Short Title` == 'PRACTICAL IMPLEMENTATION IN SOCIAL WORK PRACTICE : A GUIDE TO ENGAGING IN EVIDENCE-BASED PRACTICE' ~ 'Practical Implementation in Social Work Practice',
     `Short Title` == 'PRACTICAL RADICALS : SEVEN STRATEGIES TO CHANGE THE WORLD' ~ 'Practical Radicals',
     `Short Title` == 'PREDICTIVE ANALYTICS : THE POWER TO PREDICT WHO WILL CLICK, BUY, LIE, OR DIE' ~ 'Predictive Analytics',
     `Short Title` == 'PRESCHOOL IN THREE CULTURES : JAPAN, CHINA AND THE UNITED STATES' ~ 'Preschool in Three Cultures',
+    `Short Title` == 'PRIDE & PREJUDICE' ~ 'Pride and Prejudice', #ALSO MAY NEED TO BE MADE MORE SPECIFIC LATER
     `Short Title` == 'PRINCIPLES AND METHODS OF SOCIAL RESEARCH' ~ 'Principles and Methods of Social Research',
     `Short Title` == '(PRINT) FORENSIC ANTHROPOLOGY' ~ 'Forensic Anthropology',
     `Short Title` == '(PRINT) PEDAGOGICAL GRAMMAR' ~ 'Pedagogical Grammar',
@@ -1275,9 +1350,11 @@ bookstoreListShort <- bookstoreList |>
     `Short Title` == 'R FOR POLITICAL SCIENCE RESEARCH : AN INTRODUCTION FOR ABSOLUTE BEGINNERS' ~ 'R for Political Science Research',
     `Short Title` == 'RACE AND REUNION : THE CIVIL WAR IN AMERICAN MEMORY' ~ 'Race and Reunion',
     `Short Title` == 'RACIAL THEORIES IN SOCIAL SCIENCE' ~ 'Racial Theories in Social Science: A Systemic Racism Critique',
+    `Short Title` == 'RACIAL THEORIES IN SOCIAL SCIENCE : A SYSTEMIC RACISM CRITIQUE' ~ 'Racial Theories in Social Science: A Systemic Racism Critique',
     `Short Title` == 'RAMBLES OF A RUNAWAY FROM SOUTHERN SLAVERY' ~ 'Rambles of a Runaway from Southern Slavery',
     `Short Title` == 'REAL ANALYSIS FOR THE UNDERGRADUATE : WITH AN INVITATION TO FUNCTIONAL ANALYSIS' ~ 'Real Analysis for the Undergraduate',
     `Short Title` == 'RECENT DEVELOPMENTS IN SOUTHEASTERN ARCHAEOLOGY' ~ 'Recent Developments in Southeastern Archaeology',
+    `Short Title` == 'RECREATION PROGRAMMING: DESIGNING, STAGING, AND MANAGING THE DELIVERY OF LEISURE EXPERIENCES' ~ 'Recreation Programming',
     `Short Title` == 'RECREATION PROGRAMMING, 8TH ED. DESIGNING, STAGING, AND MANAGING THE DELIVERY OF LEISURE EXPERIENCES' ~ 'Recreation Programming',
     `Short Title` == 'RED BOOK 2024 : REPORT OF THE COMMITTEE ON INFECTIOUS DISEASES' ~ 'Red Book 2024: Report of the Committee on Infectious Diseases',
     `Short Title` == 'RESEARCH ETHICS FOR SCIENTISTS : A COMPANION FOR STUDENTS' ~ 'Research Ethics for Scientists: A Companion for Students',
@@ -1291,6 +1368,7 @@ bookstoreListShort <- bookstoreList |>
     `Short Title` == 'SCIENCE NOTEBOOKS IN STUDENT-CENTERED CLASSROOMS' ~ 'Science Notebooks in Student-Centered Classrooms',
     `Short Title` == 'SCRAPING BY' ~ 'Scraping By: Wage Labor, Slavery, and Survival in Early Baltimore',
     `Short Title` == 'SENSORY EVALUATION OF FOOD : PRINCIPLES AND PRACTICES' ~ 'Sensory Evaluation of Food',
+    `Short Title` == 'SEVEN PILLARS OF SERVANT LEADERSHIP REV & EXPD' ~ 'Seven Pillars of Servant Leadership: Practicing the Wisdom of Leading by Serving; Revised & Expanded Edition',
     `Short Title` == 'SEXUALITY IN MEDIEVAL EUROPE : DOING UNTO OTHERS' ~ 'Sexuality in Medieval Europe',
     `Short Title` == 'SHIPS AND SEAMANSHIP IN THE ANCIENT WORLD' ~ 'Ships and Seamanship in the Ancient World',
     `Short Title` == 'SILAS MARNER : THE WEAVER OF RAVELOE' ~ 'Silas Marner: The Weaver of Raveloe',
@@ -1303,6 +1381,7 @@ bookstoreListShort <- bookstoreList |>
     `Short Title` == 'SOCIAL WORK PRACTICE & PSYCHOPHARMACOLOGY' ~ 'Social Work Practice and Psychopharmacology',
     `Short Title` == 'SOCIAL WORK VALUES AND ETHICS' ~ 'Social Work Values and Ethics',
     `Short Title` == 'SOCRATIC QUESTIONING FOR THERAPISTS AND COUNSELORS : LEARN HOW TO THINK AND INTERVENE LIKE A COGNITIVE BEHAVIOR THERAPIST' ~ 'Socratic Questioning for Therapists and Counselors',
+    `Short Title` == 'SOLVABLE: A SIMPLE SOLUTION TO COMPLEX PROBLEMS' ~ 'Solvable',
     `Short Title` == 'SONG WALKING : WOMEN, MUSIC, AND ENVIRONMENTAL JUSTICE IN AN AFRICAN BORDERLAND' ~ 'Song Walking: Women, Music, and Environmental Justice in an African Borderland',
     `Short Title` == 'SONS ET SENS W/LIFETIME ACCESS' ~ 'Sons et Sens',
     `Short Title` == 'SOUNDING LIKE A NO-NO : QUEER SOUNDS AND ECCENTRIC ACTS IN THE POST-SOUL ERA' ~ 'Sounding Like a No-No',
@@ -1335,6 +1414,7 @@ bookstoreListShort <- bookstoreList |>
     `Short Title` == 'THE AMATEUR HOUR : A HISTORY OF COLLEGE TEACHING IN AMERICA' ~ 'The Amateur Hour',
     `Short Title` == 'THE AMERICAN TELEVISION INDUSTRY' ~ 'The American Television Industry',
     `Short Title` == 'THE ANTINOMIAN CONTROVERSY, 16361638 : A DOCUMENTARY HISTORY' ~ 'The Antinomian Controversy, 1636-1638',
+    `Short Title` == 'THE ART OF THE PITCH' ~ 'The Art of the Pitch',
     `Short Title` == 'THE ART OF THE PITCH : PERSUASION AND PRESENTATION SKILLS THAT WIN BUSINESS' ~ 'The Art of the Pitch',
     `Short Title` == 'THE BASICS OF PUBLIC BUDGETING AND FINANCIAL MANAGEMENT : A HANDBOOK FOR ACADEMICS AND PRACTITIONERS' ~ 'Basics of Public Budgeting and Financial Management: A Handbook for Academics and Practitioners',
     `Short Title` == 'THE ANXIOUS GENERATION : HOW THE GREAT REWIRING OF CHILDHOOD IS CAUSING AN EPIDEMIC OF MENTAL ILLNESS' ~ 'The Anxious Generation',
@@ -1346,7 +1426,9 @@ bookstoreListShort <- bookstoreList |>
     `Short Title` == 'THE CASTRATO : REFLECTIONS ON NATURES AND KINDS' ~ 'The Castrato',
     `Short Title` == 'THE CHILDREN OF SOLAGA : INDIGENOUS BELONGING ACROSS THE U. S. -MEXICO BORDER' ~ 'The Children of Solaga',
     `Short Title` == 'THE COMPREHENSIVE GUIDE TO INTERDISCIPLINARY VETERINARY SOCIAL WORK' ~ 'The Comprehensive Guide to Interdisciplinary Veterinary Social Work',
+    `Short Title` == 'THE DATA SCIENCE HANDBOOK' ~ 'The Data Science Handbook',
     `Short Title` == 'THE ETHICAL EXECUTIVE : BECOMING AWARE OF THE ROOT CAUSES OF UNETHICAL BEHAVIOR: 45 PSYCHOLOGICAL TRAPS THAT EVERY ONE OF US FALLS PREY TO' ~ 'The Ethical Executive',
+    `Short Title` == 'THE EYES OF THE SKIN : ARCHITECTURE AND THE SENSES' ~ 'The Eyes of the Skin: Architecture and the Senses, Fourth Edition',
     `Short Title` == 'THE FASCINATING WORLD OF GRAPH THEORY' ~ 'The Fascinating World of Graph Theory',
     `Short Title` == 'THE FIVE DYSFUNCTIONS OF A TEAM : A LEADERSHIP FABLE, 20TH ANNIVERSARY EDITION' ~ 'The Five Dysfunctions of a Team: A Leadership Fable',
     `Short Title` == 'THE FUTURE OF AN ILLUSION' ~ 'The Future of an Illusion',
@@ -1357,12 +1439,14 @@ bookstoreListShort <- bookstoreList |>
     `Short Title` == 'THE LAIS OF MARIE DE FRANCE : TEXT AND TRANSLATION' ~ 'The Lais of Marie de France',
     `Short Title` == 'THE LICIT LIFE OF CAPITALISM : US OIL IN EQUATORIAL GUINEA' ~ 'The Licit Life of Capitalism',
     `Short Title` == 'THE LIFE OF SAINT KATHERINE OF ALEXANDRIA' ~ 'The Life of Saint Katherine of Alexandria',
+    `Short Title` == 'THE LIVE MUSIC BUSINESS' ~ 'The Live Music Business',
     `Short Title` == "THE MEDIATOR'S HANDBOOK : REVISED AND EXPANDED FOURTH EDITION" ~ "The Mediator's Handbook",
     `Short Title` == 'THE MITKI AND THE ART OF POSTMODERN PROTEST IN RUSSIA' ~ 'The Mitki and the Art of Postmodern Protest in Russia',
     `Short Title` == 'THE MUSEUM OF UNNATURAL HISTORIES' ~ 'The Museum of Unnatural Histories',
     `Short Title` == 'THE NAMES OF THE PYTHON : BELONGING IN EAST AFRICA, 900 TO 1930' ~ 'The Names of the Python: Belonging in East Africa, 900 to 1930',
     `Short Title` == 'THE NEW JIM CROW : MASS INCARCERATION IN THE AGE OF COLORBLINDNESS' ~ 'The New Jim Crow',
     `Short Title` == 'THE OROMO MOVEMENT AND IMPERIAL POLITICS' ~ 'The Oromo Movement and Imperial Politics: Culture and Ideology in Oromia and Ethiopia',
+    `Short Title` == 'THE ROUTLEDGE HANDBOOK OF FESTIVALS' ~ 'The Routledge Handbook of Festivals',
     `Short Title` == 'THE STORY OF RELIGION IN AMERICA : AN INTRODUCTION' ~ 'The Story of Religion in America: An Introduction',
     `Short Title` == 'THE STUDENT LEADERSHIP CHALLENGE : STUDENT WORKBOOK AND LEADERSHIP JOURNAL' ~ 'The Student Leadership Challenge: Student Workbook and Leadership Journal',
     `Short Title` == 'THE SUPPLY AND OPERATIONS MANGEMENT COLLECTION: SUPPLY CHAIN PLANNING AND ANALYTICS : THE RIGHT PRODUCT IN THE RIGHT PLACE AT THE RIGHT TIME' ~ 'Supply Chain Planning and Analytics',
@@ -1372,6 +1456,7 @@ bookstoreListShort <- bookstoreList |>
     `Short Title` == 'THE WORLD OF MEXICAN MIGRANTS : THE ROCK AND THE HARD PLACE' ~ 'The World of Mexican Migrants',
     `Short Title` == 'THEORIES OF CHILDHOOD' ~ 'Theories of Childhood, Second Edition',
     `Short Title` == 'THINK PYTHON : HOW TO THINK LIKE A COMPUTER SCIENTIST' ~ 'Think Python, 3rd Edition',
+    `Short Title` == 'THREE TALES' ~ 'Three Tales',
     `Short Title` == 'THROUGH THE ARC OF THE RAIN FOREST' ~ 'Through the Arc of the Rain Forest',
     `Short Title` == 'TIME SERIES ECONOMETRICS : LEARNING THROUGH REPLICATION' ~ 'Time Series Econometrics',
     `Short Title` == 'TOTALITARIANISM' ~ 'Totalitarianism',
@@ -1381,6 +1466,7 @@ bookstoreListShort <- bookstoreList |>
     `Short Title` == 'TREE STORY : THE HISTORY OF THE WORLD WRITTEN IN RINGS' ~ 'Tree Story',
     `Short Title` == "TRUE NORTH, EMERGING LEADER EDITION : LEADING AUTHENTICALLY IN TODAY'S WORKPLACE" ~ 'True North Fieldbook, Emerging Leader Edition',
     `Short Title` == 'UNACCUMSTOMED EARTH W/LIFETIME ACCESS' ~ 'Unaccustomed Earth',
+    `Short Title` == 'UNCHAINED VOICES (EXPANDED ED)' ~ 'Unchained Voices',
     `Short Title` == 'UNDERSTANDING SPIRITUALITY AND THE SACRED IN SOCIAL WORK PRACTICE : SPIRITED CONVERSATIONS' ~ 'Understanding Spirituality And The Sacred In Social Work Practice',
     `Short Title` == 'UNIVERSITY PHYSICS VOLUME 3 (FREE ACCESS- OPENSTAX)' ~ 'University Physics: Volume 3',
     `Short Title` == 'UNKINDNESS OF GHOSTS' ~ 'An Unkindness of Ghosts',
@@ -1389,6 +1475,7 @@ bookstoreListShort <- bookstoreList |>
     `Short Title` == 'UNTIL WE RECKON : VIOLENCE, MASS INCARCERATION, AND A ROAD TO REPAIR' ~ 'Until We Reckon',
     `Short Title` == 'USING STATISTICAL METHODS IN SOCIAL SCIENCE RESEARCH : WITH A COMPLETE SPSS GUIDE' ~ 'Using Statistical Methods in Social Science Research: With a Complete SPSS Guide',
     `Short Title` == 'VERSIFICATION(OP)(FREE DIGITAL ACCESS-UTK LIBRARY)' ~ 'Versification',
+    `Short Title` == 'VISUALIZATION ANALYSIS AND DESIGN' ~ 'Visualization Analysis and Design',
     `Short Title` == "WATER 4. 0 : THE PAST, PRESENT, AND FUTURE OF THE WORLD'S MOST VITAL RESOURCE" ~ 'Water 4. 0',
     `Short Title` == 'WATER CHEMISTRY' ~ 'Water Chemistry',
     `Short Title` == "WETZEL'S LIMNOLOGY : LAKE AND RIVER ECOSYSTEMS" ~ "Wetzel's Limnology (Fourth Edition)",
@@ -1468,8 +1555,12 @@ TR_B3 <- dbGetQuery(con,
                     , SUM(`Jun-2026`) AS `Jun-2026`
                     , SUM(`Jul-2026`) AS `Jul-2026`
                     , SUM(`Aug-2026`) AS `Aug-2026`
+                    #, SUM(`Sep-2026`) AS `Sep-2026`
+                    #, SUM(`Oct-2026`) AS `Oct-2026`
+                    #, SUM(`Nov-2026`) AS `Nov-2026`
+                    #, SUM(`Dec-2026`) AS `Dec-2026
                     , Reporting_Period_Total
-                    FROM TR_B3_VolBooks
+                    FROM TR_B3
                     WHERE Metric_Type == 'Unique_Title_Requests'
                     GROUP BY Title
                     ORDER BY Title")
@@ -1556,6 +1647,11 @@ bookstoreTitleUsage <- bookstoreWithUsage |>
                               + ifelse(is.na(sum(`Jun-2026`)) == TRUE, 0, sum(`Jun-2026`))
                               + ifelse(is.na(sum(`Jul-2026`)) == TRUE, 0, sum(`Jul-2026`))
                               + ifelse(is.na(sum(`Aug-2026`)) == TRUE, 0, sum(`Aug-2026`) / 2),
+    Semester[1] == 'Fall 2026' ~ ifelse(is.na(sum(`Aug-2026`)) == TRUE, 0, sum(`Aug-2026`) / 2)
+                              + ifelse(is.na(sum(`Sep-2026`)) == TRUE, 0, sum(`Sep-2026`))
+                              + ifelse(is.na(sum(`Oct-2026`)) == TRUE, 0, sum(`Oct-2026`))
+                              + ifelse(is.na(sum(`Nov-2026`)) == TRUE, 0, sum(`Nov-2026`))
+                              + ifelse(is.na(sum(`Dec-2026`)) == TRUE, 0, sum(`Dec-2026`)),
   )) |>
   ungroup() |>
   group_by(UsageTitle, Semester) |>
